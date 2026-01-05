@@ -1,5 +1,8 @@
 # ProWaveDAQ 即時資料可視化系統
 
+> **多語言版本 / Multi-language Version**  
+> [English Version (README_EN.md)](README_EN.md) | [中文版本 (README.md)](README.md)
+
 ## 系統概述
 
 ProWaveDAQ 即時資料可視化系統是一個基於 Python 的振動數據採集與可視化平台，用於從 **PW-RVT-2-4**（Modbus RTU）設備取得振動數據，並在瀏覽器中即時顯示所有資料點的連續曲線，同時自動進行 CSV 儲存和 SQL 資料庫上傳。
@@ -32,7 +35,7 @@ ProWaveDAQ 即時資料可視化系統是一個基於 Python 的振動數據採�
 - **自動分檔儲存**：根據設定檔自動分檔儲存 CSV 檔案，確保樣本邊界正確
 - **SQL 批次上傳**：使用暫存檔案機制，批次上傳資料到 SQL 伺服器，提升效能
 - **資料保護機制**：重試機制、失敗保留，確保資料不遺失
-- **統一日誌系統**：自動時間戳記和日誌級別管理
+- **統一日誌系統**：使用 loguru 提供統一的日誌格式和級別管理，支援 TRACE、DEBUG、INFO、WARNING、ERROR 級別
 - **通道錯位保護**：確保資料順序正確，避免通道錯位
 - **時間戳記精確計算**：根據取樣率自動計算每個樣本的時間
 
@@ -54,10 +57,11 @@ ProWaveDAQ 即時資料可視化系統是一個基於 Python 的振動數據採�
 
 ### Python 套件依賴
 請參考 `requirements.txt` 檔案，主要依賴包括：
-- `pymodbus>=3.11.3` - Modbus 通訊
-- `pyserial>=3.5` - 串列埠通訊
-- `Flask>=3.1.2` - Web 伺服器
-- `pymysql>=1.0.2` - SQL 資料庫連線（MySQL/MariaDB）
+- `pymodbus==3.11.3` - Modbus 通訊
+- `pyserial==3.5` - 串列埠通訊
+- `Flask==3.1.2` - Web 伺服器
+- `pymysql==1.0.2` - SQL 資料庫連線（MySQL/MariaDB）
+- `loguru==0.7.3` - 統一日誌系統
 
 ## 安裝說明
 
@@ -409,8 +413,7 @@ ProWaveDAQ_Python_Visualization_Unit/
 │   ├── prowavedaq.py       # ProWaveDAQ 核心模組（Modbus 通訊）
 │   ├── csv_writer.py       # CSV 寫入器模組
 │   ├── sql_uploader.py     # SQL 上傳器模組
-│   ├── logger.py           # 統一日誌系統模組
-│   ├── main.py             # 主控制程式（Web 介面）
+│   ├── main.py             # 主控制程式（Web 介面，包含 loguru 日誌配置）
 │   ├── requirements.txt    # Python 依賴套件列表
 │   └── templates/          # HTML 模板目錄
 │       ├── index.html      # 主頁模板
@@ -782,16 +785,27 @@ output/ProWaveDAQ/{timestamp}_{label}/
 
 ### 日誌系統
 
-系統使用統一的日誌系統（`logger.py`），提供以下日誌級別：
-- `[INFO]` - 一般資訊訊息
-- `[Debug]` - 調試訊息（可透過 `Logger.set_debug_enabled(False)` 關閉）
-- `[Error]` - 錯誤訊息
-- `[Warning]` - 警告訊息
+系統使用 **loguru** 作為統一日誌系統，提供以下日誌級別：
+- `[TRACE]` - 最詳細的追蹤訊息（函數入口/出口、數據處理流程）
+- `[DEBUG]` - 調試訊息（配置讀取、連接狀態、性能指標）
+- `[INFO]` - 一般資訊訊息（系統啟動/關閉、重要狀態變化）
+- `[WARNING]` - 警告訊息
+- `[ERROR]` - 錯誤訊息
 
-所有日誌訊息自動包含時間戳記，格式為：
+所有日誌訊息自動包含時間戳記和模組標籤，格式為：
 ```
-[YYYY-MM-DD HH:MM:SS] [LEVEL] 訊息內容
+[YYYY-MM-DD HH:MM:SS] [LEVEL] [模組名稱] 訊息內容
 ```
+
+**日誌標籤**：
+- `[main]` - 主程式相關日誌
+- `[prowavedaq]` - DAQ 設備通訊日誌
+- `[csv_writer]` - CSV 寫入器日誌
+- `[sql_uploader]` - SQL 上傳器日誌
+
+**日誌輸出**：
+- 控制台：INFO、DEBUG、WARNING、TRACE 輸出到 stdout，ERROR 輸出到 stderr
+- 檔案：所有級別（TRACE 及以上）記錄到 `logs/loguru.log`，自動輪轉（10 MB）和保留（7 天）
 
 **注意**：Flask 的 HTTP 請求日誌已預設隱藏，只顯示應用程式的日誌訊息。
 
@@ -799,8 +813,8 @@ output/ProWaveDAQ/{timestamp}_{label}/
 
 如需查看詳細的除錯資訊，可以：
 - 查看終端機的日誌輸出
-- 使用 `Logger.set_debug_enabled(True)` 啟用 Debug 訊息
-- 檢查 `通道錯誤可能性分析.md` 文件了解可能的問題
+- 查看 `logs/loguru.log` 檔案獲取完整的日誌記錄
+- 使用 `grep "[模組名稱]" logs/loguru.log` 過濾特定模組的日誌
 
 ## 技術架構
 
@@ -976,11 +990,9 @@ collection_loop() [背景執行緒]
 - `src/sql_uploader.py`：負責 SQL 資料庫連線與資料上傳
   - 支援 MySQL/MariaDB
   - 重試機制和資料保護
-- `src/logger.py`：統一日誌系統
-  - 提供統一的日誌格式
-  - 支援多種日誌級別
-  - 自動時間戳記
 - `src/main.py`：整合所有功能，提供 Web 介面（使用 Flask + templates）
+  - 包含 loguru 日誌系統配置
+  - 統一日誌格式和級別管理
   - 分檔邏輯確保樣本邊界（3的倍數）
   - SQL 上傳確保樣本邊界
   - 智慧緩衝區管理
@@ -1017,8 +1029,13 @@ collection_loop() [背景執行緒]
 
 ---
 
-**最後更新**：2025年12月22日  
+**最後更新**：2026年1月6日  
 **作者**：王建葦  
-**當前版本**：8.1.0
+**當前版本**：9.0.0
 
-詳細的版本更新記錄請參考 [CHANGELOG.md](CHANGELOG.md)
+詳細的版本更新記錄請參考 [CHANGELOG.md](CHANGELOG.md) 或 [CHANGELOG_EN.md](CHANGELOG_EN.md)
+
+---
+
+> **多語言版本 / Multi-language Version**  
+> [English Version (README_EN.md)](README_EN.md) | [中文版本 (README.md)](README.md)

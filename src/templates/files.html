@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>檔案瀏覽</title>
+    <title>File Viewer - ProWaveDAQ Visualization System</title>
     <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='imCloud.jpg') }}">
     <style>
         body {
@@ -147,8 +147,8 @@
 
 <body>
     <div class="container">
-        <h1>檔案瀏覽</h1>
-        <p><a href="/">← 返回主頁</a></p>
+        <h1>File Viewer - ProWaveDAQ Visualization System</h1>
+        <p><a href="/">← Back to Home</a></p>
 
         <div id="statusArea"></div>
 
@@ -157,14 +157,14 @@
         </div>
 
         <div id="fileList" class="file-list">
-            <div class="loading">載入中...</div>
+            <div class="loading">Loading...</div>
         </div>
     </div>
 
     <script>
         let currentPath = '';
 
-        // 格式化檔案大小
+        // Format file size
         function formatFileSize(bytes) {
             if (bytes === 0) return '0 B';
             const k = 1024;
@@ -173,11 +173,11 @@
             return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
         }
 
-        // 載入檔案列表
+        // Load file list
         function loadFiles(path) {
             currentPath = path || '';
             const fileList = document.getElementById('fileList');
-            fileList.innerHTML = '<div class="loading">載入中...</div>';
+            fileList.innerHTML = '<div class="loading">Loading...</div>';
 
             const url = '/files' + (path ? '?path=' + encodeURIComponent(path) : '');
             fetch(url)
@@ -187,20 +187,20 @@
                         displayFiles(data.items, data.current_path);
                         updateBreadcrumb(data.current_path);
                     } else {
-                        showError('載入失敗: ' + (data.message || '未知錯誤'));
+                        showError('Load failed: ' + (data.message || 'Unknown error'));
                     }
                 })
                 .catch(error => {
-                    showError('載入時發生錯誤: ' + error);
+                    showError('Load error: ' + error);
                 });
         }
 
-        // 顯示檔案列表
+        // Display file list
         function displayFiles(items, path) {
             const fileList = document.getElementById('fileList');
 
             if (items.length === 0) {
-                fileList.innerHTML = '<div class="loading">此目錄為空</div>';
+                fileList.innerHTML = '<div class="loading">This directory is empty</div>';
                 return;
             }
 
@@ -211,9 +211,9 @@
                         <div class="file-item directory" onclick="navigateTo('${item.path}')">
                             <span class="file-icon">📁</span>
                             <span class="file-name">${item.name}</span>
-                            <span class="file-size">資料夾</span>
+                            <span class="file-size">Directory</span>
                             <div class="file-actions">
-                                <button class="btn-enter" onclick="event.stopPropagation(); navigateTo('${item.path}')">進入</button>
+                                <button class="btn-enter" onclick="event.stopPropagation(); navigateTo('${item.path}')">Enter</button>
                             </div>
                         </div>
                     `;
@@ -224,7 +224,7 @@
                             <span class="file-name">${item.name}</span>
                             <span class="file-size">${formatFileSize(item.size)}</span>
                             <div class="file-actions">
-                                <button class="btn-download" onclick="downloadFile('${item.path}')">下載</button>
+                                <button class="btn-download" onclick="downloadFile('${item.path}')">Download</button>
                             </div>
                         </div>
                     `;
@@ -234,7 +234,7 @@
             fileList.innerHTML = html;
         }
 
-        // 更新麵包屑導航
+        // Update breadcrumb navigation
         function updateBreadcrumb(path) {
             const breadcrumb = document.getElementById('breadcrumb');
             if (!path) {
@@ -259,24 +259,24 @@
             breadcrumb.innerHTML = html;
         }
 
-        // 導航到指定路徑
+        // Navigate to specified path
         function navigateTo(path) {
             loadFiles(path);
         }
 
-        // 下載檔案
+        // Download file
         function downloadFile(path) {
             const url = '/download?path=' + encodeURIComponent(path);
             window.location.href = url;
         }
 
-        // 顯示錯誤訊息
+        // Display error message
         function showError(message) {
             const statusArea = document.getElementById('statusArea');
             statusArea.innerHTML = '<div class="status status-error">' + message + '</div>';
         }
 
-        // 初始化：載入根目錄
+        // Initialize: load root directory
         window.onload = function () {
             loadFiles('');
         };

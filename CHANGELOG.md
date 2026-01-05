@@ -1,5 +1,55 @@
 # 更新日誌
 
+> **多語言版本 / Multi-language Version**  
+> [English Version (CHANGELOG_EN.md)](CHANGELOG_EN.md) | [中文版本 (CHANGELOG.md)](CHANGELOG.md)
+
+## Version 9.0.0 (2026-01-06)
+
+### 重大更新：日誌系統重構
+- **遷移至 loguru**：完全移除自訂的 `logger.py` 模組，改用 `loguru` 作為統一日誌系統
+  - 所有模組直接使用 `loguru` 的 `logger` 物件
+  - 提供更強大的日誌功能和更好的性能
+  - 支援 TRACE、DEBUG、INFO、WARNING、ERROR 五個日誌級別
+- **統一日誌標籤**：所有日誌訊息統一使用 `[模組名稱]` 格式標籤
+  - `[main]` - 主程式相關日誌
+  - `[prowavedaq]` - DAQ 設備通訊日誌
+  - `[csv_writer]` - CSV 寫入器日誌
+  - `[sql_uploader]` - SQL 上傳器日誌
+  - 便於過濾和追蹤特定模組的日誌
+- **日誌配置優化**：
+  - 控制台輸出：INFO、DEBUG、WARNING、TRACE 到 stdout，ERROR 到 stderr
+  - 檔案輸出：所有級別（TRACE 及以上）記錄到 `logs/loguru.log`
+  - 自動日誌輪轉：10 MB 大小限制，保留 7 天
+  - 統一時間格式：`[YYYY-MM-DD HH:MM:SS] [LEVEL] [模組名稱] 訊息內容`
+
+### 日誌增強
+- **新增 TRACE 級別日誌**：用於追蹤函數入口/出口和詳細的數據處理流程
+- **新增 DEBUG 級別日誌**：用於記錄配置讀取、連接狀態、性能指標等調試資訊
+- **日誌級別調整**：將重要性較低的 INFO 訊息調整為 DEBUG 或 TRACE
+  - 配置讀取成功 → DEBUG
+  - 目錄創建 → DEBUG
+  - 線程啟動 → DEBUG
+  - 文件下載 → DEBUG
+  - 臨時文件操作 → DEBUG
+- **保留重要 INFO 訊息**：
+  - 系統啟動/關閉
+  - 開始/停止資料收集
+  - DAQ 設備狀態變化
+  - 重要錯誤
+
+### 程式碼改進
+- **完善註解**：為所有函數添加清晰的 docstring 和必要的註解
+- **日誌覆蓋**：所有關鍵函數和數據處理流程都添加了適當級別的日誌
+- **錯誤處理**：改進錯誤訊息的日誌記錄，包含更多上下文資訊
+
+### 依賴更新
+- 新增 `loguru>=0.7.3` 依賴套件
+- 移除自訂的 `logger.py` 模組
+
+### 向後相容性
+- 日誌格式保持一致的風格，便於閱讀和過濾
+- 所有功能保持不變，僅改進日誌系統
+
 ## Version 8.1.0 (2025-12-22)
 
 ### ProWaveDAQ 模組極速優化（High Performance / Zero Latency）
@@ -284,3 +334,7 @@
 - Web 介面控制
 - 自動 CSV 分檔儲存
 
+---
+
+> **多語言版本 / Multi-language Version**  
+> [English Version (CHANGELOG_EN.md)](CHANGELOG_EN.md) | [中文版本 (CHANGELOG.md)](CHANGELOG.md)

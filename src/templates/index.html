@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='imCloud.jpg') }}">
-    <title>ProWaveDAQ 即時資料可視化系統</title>
+    <title>ProWaveDAQ Visualization System</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <style>
-        /* --- CSS 樣式保持不變 --- */
+        /* --- CSS Style remains unchanged --- */
         body {
             font-family: Arial, sans-serif;
             margin: 20px;
@@ -133,132 +133,132 @@
 
 <body>
     <div class="container">
-        <h1>ProWaveDAQ 即時資料可視化系統</h1>
+        <h1>ProWaveDAQ Visualization System</h1>
 
         <div id="statusArea"></div>
 
         <div class="section">
-            <h2>設定與控制</h2>
+            <h2>Settings and Control</h2>
             <div class="form-group">
-                <label for="labelInput">資料標籤 (Label):</label>
-                <input type="text" id="labelInput" placeholder="請輸入資料標籤">
+                <label for="labelInput">Data Label (Label):</label>
+                <input type="text" id="labelInput" placeholder="Please enter the data label">
             </div>
 
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="csvEnabled" checked>
-                    儲存 CSV 檔案
+                    Save CSV File
                 </label>
             </div>
 
             <div class="form-group">
                 <label>
                     <input type="checkbox" id="sqlEnabled" onchange="toggleSqlSettings()">
-                    啟用 SQL 伺服器上傳
+                    Enable SQL Server Upload
                 </label>
             </div>
 
             <div id="sqlSettings"
                 style="display: none; padding: 15px; background-color: #f9f9f9; border-radius: 4px; margin-top: 10px;">
-                <h3 style="margin-top: 0;">SQL 伺服器設定</h3>
+                <h3 style="margin-top: 0;">SQL Server Settings</h3>
                 <div class="form-group">
                     <label>
                         <input type="radio" name="sqlConfigMode" id="sqlUseIni" value="ini" checked
                             onchange="toggleSqlConfigMode()">
-                        使用 INI 檔案設定
+                        Use INI File Settings
                     </label>
                     <label style="margin-left: 20px;">
                         <input type="radio" name="sqlConfigMode" id="sqlUseManual" value="manual"
                             onchange="toggleSqlConfigMode()">
-                        手動輸入設定
+                        Manual Input Settings
                     </label>
                 </div>
                 <div id="sqlIniInfo"
                     style="padding: 10px; background-color: #e7f3ff; border-radius: 4px; margin-bottom: 10px;">
-                    <strong>使用 INI 檔案設定：</strong><br>
-                    <span id="sqlIniConfigText">載入中...</span><br>
-                    <small>可在「設定檔管理」頁面修改 sql.ini 中的 [SQLServer] 區段</small>
+                    <strong>Use INI File Settings：</strong><br>
+                    <span id="sqlIniConfigText">Loading...</span><br>
+                    <small>Can modify the [SQLServer] section in sql.ini on the "Settings and Control" page</small>
                 </div>
                 <div id="sqlManualSettings" style="display: none;">
                     <div class="form-group">
-                        <label for="sqlHost">伺服器位置:</label>
+                        <label for="sqlHost">Server Location:</label>
                         <input type="text" id="sqlHost" placeholder="localhost" value="localhost">
                     </div>
                     <div class="form-group">
-                        <label for="sqlPort">連接埠 (Port):</label>
+                        <label for="sqlPort">Port (Port):</label>
                         <input type="text" id="sqlPort" placeholder="3306" value="3306">
                     </div>
                     <div class="form-group">
-                        <label for="sqlUser">使用者名稱:</label>
+                        <label for="sqlUser">User Name:</label>
                         <input type="text" id="sqlUser" placeholder="root" value="root">
                     </div>
                     <div class="form-group">
-                        <label for="sqlPassword">密碼:</label>
-                        <input type="password" id="sqlPassword" placeholder="請輸入密碼">
+                        <label for="sqlPassword">Password:</label>
+                        <input type="password" id="sqlPassword" placeholder="Please enter the password">
                     </div>
                     <div class="form-group">
-                        <label for="sqlDatabase">資料庫名稱 (可選):</label>
+                        <label for="sqlDatabase">Database Name (Optional):</label>
                         <input type="text" id="sqlDatabase" placeholder="prowavedaq" value="prowavedaq">
                     </div>
                 </div>
             </div>
 
             <div class="form-group">
-                <button class="btn btn-start" id="startBtn" onclick="startCollection()">開始讀取</button>
-                <button class="btn btn-stop" id="stopBtn" onclick="stopCollection()" disabled>停止讀取</button>
+                <button class="btn btn-start" id="startBtn" onclick="startCollection()">Start Reading</button>
+                <button class="btn btn-stop" id="stopBtn" onclick="stopCollection()" disabled>Stop Reading</button>
             </div>
             <div class="info" id="infoArea">
-                <strong>狀態：</strong><span id="statusText">待機中</span><br>
-                <strong>資料點數 (Total): </strong><span id="dataCount">0</span>
+                <strong>Status:</strong><span id="statusText">Waiting</span><br>
+                <strong>Data Points (Total): </strong><span id="dataCount">0</span>
             </div>
         </div>
 
         <div class="section">
-            <h2>即時資料曲線</h2>
+            <h2>Real-time Data Curve</h2>
             <div id="chartContainer">
                 <canvas id="realtimeChart"></canvas>
             </div>
         </div>
 
         <div class="section">
-            <h2>設定檔管理</h2>
-            <p><a href="/config">點擊這裡修改設定檔</a></p>
+            <h2>Settings Management</h2>
+            <p><a href="/config">Click here to modify the settings</a></p>
         </div>
 
         <div class="section">
-            <h2>檔案瀏覽</h2>
-            <p><a href="/files_page">點擊這裡瀏覽輸出檔案</a></p>
+            <h2>File View</h2>
+            <p><a href="/files_page">Click here to view the output files</a></p>
         </div>
     </div>
 
     <script>
-        // === 全域變數 ===
+        // === Global Variables ===
         let chart = null;
         let dataUpdateInterval = null;
         let isCollecting = false;
 
-        // 核心參數：圖表上最多保留幾個點 (視窗大小)
-        // 配合後端降頻，500 點大約是 5-10 秒的資料量，保證流暢
+        // Core Parameters: Maximum number of points on the chart (window size)
+        // To match the backend downsampling, 1000 points is approximately 5-10 seconds of data, ensuring smooth operation
         const MAX_CHART_POINTS = 1000;
 
-        // === 初始化圖表 ===
+        // === Initialize Chart ===
         function initChart() {
             const ctx = document.getElementById('realtimeChart').getContext('2d');
             chart = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: [], // 時間或索引標籤
+                    labels: [], // Time or index labels
                     datasets: [
                         {
-                            label: '通道 1 (X)',
+                            label: 'Channel 1 (X)',
                             data: [],
                             borderColor: 'rgb(255, 99, 132)',
                             borderWidth: 1.5,
-                            tension: 0,        // 設為 0 提升繪圖效能
-                            pointRadius: 0     // 不畫資料點圓圈，大幅提升效能
+                            tension: 0,        // Set to 0 to improve plotting performance
+                            pointRadius: 0     // Do not draw data point circles, improve performance
                         },
                         {
-                            label: '通道 2 (Y)',
+                            label: 'Channel 2 (Y)',
                             data: [],
                             borderColor: 'rgb(54, 162, 235)',
                             borderWidth: 1.5,
@@ -266,7 +266,7 @@
                             pointRadius: 0
                         },
                         {
-                            label: '通道 3 (Z)',
+                            label: 'Channel 3 (Z)',
                             data: [],
                             borderColor: 'rgb(75, 192, 192)',
                             borderWidth: 1.5,
@@ -278,16 +278,16 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: false, // 關鍵：關閉動畫以解決閃爍並提升即時性
+                    animation: false, // Key: Close animation to solve flickering and improve real-time performance
                     interaction: {
-                        mode: 'none',  // 關閉滑鼠互動提示，減少 CPU 消耗
+                        mode: 'none',  // Close mouse interaction, reduce CPU consumption
                         intersect: false
                     },
                     scales: {
                         x: {
                             display: true,
-                            title: { display: true, text: '時間軸 (最新資料在右側)' },
-                            ticks: { display: false } // 隱藏 X 軸文字以保持乾淨
+                            title: { display: true, text: 'Time Axis (Latest data on the right)' },
+                            ticks: { display: false } // Hide X axis text to keep clean
                         },
                         y: {
                             beginAtZero: false
@@ -297,13 +297,13 @@
             });
         }
 
-        // === 更新圖表核心邏輯 ===
+        // === Update Chart Core Logic ===
         function updateChart() {
             fetch('/data')
                 .then(response => response.json())
                 .then(res => {
-                    // 1. 檢查後端狀態
-                    // 如果後端說停止了，且沒有新資料，強制前端 UI 同步停止
+                    // 1. Check backend status
+                    // If the backend says to stop, and there is no new data, force the front-end UI to stop synchronously
                     if (!res.is_collecting && (!res.data || res.data.length === 0)) {
                         if (isCollecting) {
                             stopUI();
@@ -311,24 +311,24 @@
                         return;
                     }
 
-                    // 2. 處理資料 (增量更新)
+                    // 2. Process data (incremental update)
                     if (res.data && res.data.length > 0) {
                         const CHANNELS = 3;
                         const newData = res.data;
 
-                        // 資料結構是 [x1, y1, z1, x2, y2, z2...]
+                        // The data structure is [x1, y1, z1, x2, y2, z2...]
                         for (let i = 0; i < newData.length; i += CHANNELS) {
-                            // 確保資料完整
+                            // Ensure data completeness
                             if (i + 2 < newData.length) {
-                                // 加到右側 (Push)
-                                chart.data.labels.push(''); // 使用空標籤
+                                // Add to the right (Push)
+                                chart.data.labels.push(''); // Use empty label
                                 chart.data.datasets[0].data.push(newData[i]);
                                 chart.data.datasets[1].data.push(newData[i + 1]);
                                 chart.data.datasets[2].data.push(newData[i + 2]);
                             }
                         }
 
-                        // 3. 維持視窗大小 (Shift 移除左側舊資料)
+                        // 3. Maintain window size (Shift to remove left old data)
                         const currentLength = chart.data.labels.length;
                         if (currentLength > MAX_CHART_POINTS) {
                             const removeCount = currentLength - MAX_CHART_POINTS;
@@ -338,39 +338,39 @@
                             chart.data.datasets[2].data.splice(0, removeCount);
                         }
 
-                        // 4. 更新畫面
+                        // 4. Update the screen
                         chart.update();
 
-                        // 5. 更新計數器
+                        // 5. Update the counter
                         if (res.counter) {
                             document.getElementById('dataCount').textContent = res.counter;
                         }
                     }
                 })
                 .catch(error => {
-                    console.error('更新資料錯誤:', error);
+                    console.error('Error updating data:', error);
                 });
         }
 
-        // === UI 狀態控制：開始 ===
+        // === UI Status Control: Start ===
         function startUI() {
             isCollecting = true;
             document.getElementById('startBtn').disabled = true;
             document.getElementById('stopBtn').disabled = false;
             document.getElementById('labelInput').disabled = true;
-            document.getElementById('statusText').textContent = '採集中...';
+            document.getElementById('statusText').textContent = 'Collecting...';
 
-            // 清空舊圖表
+            // Clear the old chart
             chart.data.labels = [];
             chart.data.datasets.forEach(ds => ds.data = []);
             chart.update();
 
-            // 啟動 Timer (每 100ms 更新一次)
+            // Start Timer (update every 100ms)
             if (dataUpdateInterval) clearInterval(dataUpdateInterval);
             dataUpdateInterval = setInterval(updateChart, 100);
         }
 
-        // === UI 狀態控制：停止 ===
+        // === UI Status Control: Stop ===
         function stopUI() {
             isCollecting = false;
             if (dataUpdateInterval) {
@@ -380,23 +380,23 @@
             document.getElementById('startBtn').disabled = false;
             document.getElementById('stopBtn').disabled = true;
             document.getElementById('labelInput').disabled = false;
-            document.getElementById('statusText').textContent = '已停止';
+            document.getElementById('statusText').textContent = 'Stopped';
         }
 
-        // === 開始按鈕事件 ===
+        // === Start Button Event ===
         function startCollection() {
             const label = document.getElementById('labelInput').value.trim();
             if (!label) {
-                showStatus('請輸入資料標籤！', 'error');
+                showStatus('Please enter the data label!', 'error');
                 return;
             }
 
-            // 準備參數
+            // Prepare parameters
             const csvEnabled = document.getElementById('csvEnabled').checked;
             const sqlEnabled = document.getElementById('sqlEnabled').checked;
             const requestData = { label: label, csv_enabled: csvEnabled };
 
-            // SQL 參數處理
+            // SQL Parameters Processing
             if (sqlEnabled) {
                 const useIni = document.getElementById('sqlUseIni').checked;
                 requestData.sql_enabled = true;
@@ -419,45 +419,45 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        startUI(); // 更新 UI
-                        showStatus('資料收集已開始', 'success');
+                        startUI(); // Update UI
+                        showStatus('Data collection has started', 'success');
                     } else {
-                        showStatus('啟動失敗: ' + (data.message || '未知錯誤'), 'error');
+                        showStatus('Start failed: ' + (data.message || 'Unknown error'), 'error');
                     }
                 })
-                .catch(error => showStatus('啟動錯誤: ' + error, 'error'));
+                .catch(error => showStatus('Start error: ' + error, 'error'));
         }
 
-        // === 停止按鈕事件 ===
+        // === Stop Button Event ===
         function stopCollection() {
-            // 1. 立即停止 UI (解決延遲問題)
+            // 1. Immediately stop UI (solve delay problem)
             stopUI();
-            showStatus('停止指令已發送...', 'info');
+            showStatus('Stop command sent...', 'info');
 
-            // 2. 發送停止請求給後端
+            // 2. Send stop request to the backend
             fetch('/stop', { method: 'POST' })
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        showStatus('後端已確認停止', 'success');
+                        showStatus('Backend confirmed stop', 'success');
                     } else {
-                        showStatus('停止回應異常: ' + data.message, 'error');
+                        showStatus('Stop response exception: ' + data.message, 'error');
                     }
                 })
                 .catch(error => {
                     console.error("Stop error:", error);
-                    // 即使網路錯誤，UI 也已經停了，確保使用者體驗流暢
+                    // Even if there is a network error, the UI has already stopped, ensuring smooth user experience
                 });
         }
 
-        // === 狀態訊息顯示 ===
+        // === Status Message Display ===
         function showStatus(message, type) {
             const statusArea = document.getElementById('statusArea');
             statusArea.innerHTML = `<div class="status status-${type || 'info'}">${message}</div>`;
             setTimeout(() => { statusArea.innerHTML = ''; }, 5000);
         }
 
-        // === 輔助功能：SQL 設定與 INI ===
+        // === Auxiliary Function: SQL Settings and INI ===
         let sqlConfigFromIni = null;
 
         function loadSqlConfig() {
@@ -478,14 +478,14 @@
         function updateSqlIniInfo() {
             const infoText = document.getElementById('sqlIniConfigText');
             if (sqlConfigFromIni && sqlConfigFromIni.enabled) {
-                infoText.innerHTML = `已啟用 | ${sqlConfigFromIni.host}:${sqlConfigFromIni.port} | User: ${sqlConfigFromIni.user}`;
-                // 預填手動欄位
+                infoText.innerHTML = `Enabled | ${sqlConfigFromIni.host}:${sqlConfigFromIni.port} | User: ${sqlConfigFromIni.user}`;
+                // Pre-fill manual fields
                 document.getElementById('sqlHost').value = sqlConfigFromIni.host;
                 document.getElementById('sqlPort').value = sqlConfigFromIni.port;
                 document.getElementById('sqlUser').value = sqlConfigFromIni.user;
                 document.getElementById('sqlDatabase').value = sqlConfigFromIni.database;
             } else {
-                infoText.innerHTML = '未啟用 (INI 設定 enabled=false)';
+                infoText.innerHTML = 'Not enabled (INI settings enabled=false)';
             }
         }
 
@@ -500,18 +500,18 @@
             document.getElementById('sqlManualSettings').style.display = useIni ? 'none' : 'block';
         }
 
-        // === 頁面載入初始化 ===
+        // === Page Load Initialization ===
         window.onload = function () {
             initChart();
             loadSqlConfig();
 
-            // 檢查後端是否正在執行中 (例如頁面重整後)
+            // Check if the backend is running (e.g. after page refresh)
             fetch('/status')
                 .then(r => r.json())
                 .then(data => {
                     if (data.success && data.is_collecting) {
                         document.getElementById('dataCount').textContent = data.counter || 0;
-                        startUI(); // 恢復 UI 狀態
+                        startUI(); // Restore UI status
                     }
                 });
         };

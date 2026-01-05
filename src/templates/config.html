@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>設定檔管理</title>
+    <title>Configuration Management - ProWaveDAQ Visualization System</title>
     <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='imCloud.jpg') }}">
     <style>
         body {
@@ -120,82 +120,82 @@
 
 <body>
     <div class="container">
-        <h1>設定檔管理</h1>
-        <p><a href="/">← 返回主頁</a></p>
+        <h1>Configuration Management - ProWaveDAQ Visualization System</h1>
+        <p><a href="/">← Back to Home</a></p>
         <div id="statusArea"></div>
 
         <form id="configForm" onsubmit="saveConfig(event)">
-            <!-- ProWaveDAQ.ini 設定 -->
+            <!-- ProWaveDAQ.ini Settings -->
             <div class="section">
                 <h2>ProWaveDAQ.ini</h2>
                 <div class="form-group">
-                    <label for="prodaq_serialPort">串列埠路徑 (serialPort):</label>
+                    <label for="prodaq_serialPort">Serial Port Path (serialPort):</label>
                     <input type="text" id="prodaq_serialPort" name="prodaq_serialPort"
                         value="{{ prodaq_data.serialPort }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="prodaq_baudRate">鮑率 (baudRate):</label>
+                    <label for="prodaq_baudRate">Baud Rate (baudRate):</label>
                     <input type="number" id="prodaq_baudRate" name="prodaq_baudRate" value="{{ prodaq_data.baudRate }}"
                         required>
                 </div>
                 <div class="form-group">
-                    <label for="prodaq_sampleRate">取樣率 (sampleRate):</label>
+                    <label for="prodaq_sampleRate">Sample Rate (sampleRate):</label>
                     <input type="number" id="prodaq_sampleRate" name="prodaq_sampleRate"
                         value="{{ prodaq_data.sampleRate }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="prodaq_slaveID">從站 ID (slaveID):</label>
+                    <label for="prodaq_slaveID">Slave ID (slaveID):</label>
                     <input type="number" id="prodaq_slaveID" name="prodaq_slaveID" value="{{ prodaq_data.slaveID }}"
                         required>
                 </div>
             </div>
 
-            <!-- csv.ini 設定 -->
+            <!-- csv.ini Settings -->
             <div class="section">
                 <h2>csv.ini</h2>
                 <div class="form-group">
-                    <label for="csv_second">CSV 分檔間隔（秒）(second):</label>
+                    <label for="csv_second">CSV File Interval (second):</label>
                     <input type="number" id="csv_second" name="csv_second" value="{{ csv_data.second }}" required>
                 </div>
             </div>
 
-            <!-- sql.ini 設定 -->
+            <!-- sql.ini Settings -->
             <div class="section">
                 <h2>sql.ini</h2>
                 <div class="form-group">
                     <label class="checkbox-group">
                         <input type="checkbox" id="sql_enabled" name="sql_enabled" value="true" {% if sql_data.enabled
                             %}checked{% endif %}>
-                        啟用 SQL 上傳 (enabled)
+                        Enable SQL Upload (enabled)
                     </label>
                 </div>
                 <div class="form-group">
-                    <label for="sql_host">伺服器位置 (host):</label>
+                    <label for="sql_host">Server Location (host):</label>
                     <input type="text" id="sql_host" name="sql_host" value="{{ sql_data.host }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="sql_port">連接埠 (port):</label>
+                    <label for="sql_port">Port (port):</label>
                     <input type="number" id="sql_port" name="sql_port" value="{{ sql_data.port }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="sql_user">使用者名稱 (user):</label>
+                    <label for="sql_user">Username (user):</label>
                     <input type="text" id="sql_user" name="sql_user" value="{{ sql_data.user }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="sql_password">密碼 (password):</label>
+                    <label for="sql_password">Password (password):</label>
                     <input type="password" id="sql_password" name="sql_password" value="{{ sql_data.password }}">
                 </div>
                 <div class="form-group">
-                    <label for="sql_database">資料庫名稱 (database):</label>
+                    <label for="sql_database">Database Name (database):</label>
                     <input type="text" id="sql_database" name="sql_database" value="{{ sql_data.database }}" required>
                 </div>
                 <div class="form-group">
-                    <label for="sql_second">SQL 上傳間隔（秒）(second):</label>
+                    <label for="sql_second">SQL Upload Interval (second):</label>
                     <input type="number" id="sql_second" name="sql_second" value="{{ sql_data.sql_second }}" required>
                 </div>
             </div>
 
-            <button type="submit">儲存設定檔</button>
+            <button type="submit">Save Configuration</button>
         </form>
     </div>
 
@@ -205,7 +205,7 @@
 
             const formData = new FormData(document.getElementById('configForm'));
 
-            // 處理 checkbox（如果未勾選，不會被包含在 FormData 中）
+            // Process checkbox (if not checked, it will not be included in FormData)
             if (!document.getElementById('sql_enabled').checked) {
                 formData.append('sql_enabled', 'false');
             }
@@ -218,13 +218,13 @@
                 .then(data => {
                     const statusArea = document.getElementById('statusArea');
                     if (data.success) {
-                        statusArea.innerHTML = '<div class="status status-success">設定檔已成功儲存！</div>';
+                        statusArea.innerHTML = '<div class="status status-success">Configuration saved successfully!</div>';
                     } else {
-                        statusArea.innerHTML = '<div class="status status-error">儲存失敗: ' + (data.message || '未知錯誤') + '</div>';
+                        statusArea.innerHTML = '<div class="status status-error">Save failed: ' + (data.message || 'Unknown error') + '</div>';
                     }
                 })
                 .catch(error => {
-                    document.getElementById('statusArea').innerHTML = '<div class="status status-error">發生錯誤: ' + error + '</div>';
+                    document.getElementById('statusArea').innerHTML = '<div class="status status-error">Error: ' + error + '</div>';
                 });
         }
     </script>

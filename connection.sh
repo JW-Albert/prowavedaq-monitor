@@ -1,30 +1,30 @@
 #!/bin/bash
-# 自動連線 OVPN 伺服器腳本
-# 功能：自動將私鑰密碼、帳號與密碼輸入連線檔並連線
+# Automatic OVPN server connection script
+# Function: Automatically input private key password, username and password into connection file and connect
 
-# 設定顏色輸出
+# Set color output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# 設定檔案路徑
+# Set file path
 OVPN_FILE="API/imCloud.ovpn"
 CONFIG_FILE="API/connection_config.txt"
 TEMP_OVPN_FILE="/tmp/imCloud_auto.ovpn"
 
-# 函數：顯示使用說明
+# Function: Show usage
 show_usage() {
-    echo "使用方法："
-    echo "  $0                    # 使用設定檔連線"
-    echo "  $0 --setup            # 設定連線資訊（私鑰密碼、帳號、密碼）"
-    echo "  $0 --disconnect       # 中斷連線"
+    echo "Usage:"
+    echo "  $0                    # Use configuration file to connect"
+    echo "  $0 --setup            # Set connection information (private key password, username, password)"
+    echo "  $0 --disconnect       # Disconnect"
     echo ""
-    echo "設定檔位置：$CONFIG_FILE"
-    echo "OVPN 檔案位置：$OVPN_FILE"
+    echo "Configuration file location: $CONFIG_FILE"
+    echo "OVPN file location: $OVPN_FILE"
 }
 
-# 函數：檢查必要工具
+# Function: Check necessary tools
 check_requirements() {
     if ! command -v openvpn &> /dev/null; then
         sudo apt update && sudo apt upgrade -y
@@ -32,69 +32,69 @@ check_requirements() {
     fi
 }
 
-# 函數：設定連線資訊
+# Function: Set connection information
 setup_connection() {
-    echo -e "${YELLOW}=== 設定 OVPN 連線資訊 ===${NC}"
+    echo -e "${YELLOW}=== Set OVPN connection information ===${NC}"
     echo ""
     
-    # 檢查設定檔是否存在
+    # Check if configuration file exists
     if [ -f "$CONFIG_FILE" ]; then
-        echo "發現現有設定檔，將更新設定..."
+        echo "Found existing configuration file, will update configuration..."
         source "$CONFIG_FILE"
     fi
     
-    # 讀取私鑰密碼
+    # Read private key password
     if [ -z "$PRIVATE_KEY_PASSWORD" ]; then
-        read -sp "請輸入私鑰密碼: " key_password
+        read -sp "Please enter the private key password: " key_password
         echo ""
         PRIVATE_KEY_PASSWORD="$key_password"
     else
-        read -sp "請輸入私鑰密碼（按 Enter 保持不變）: " key_password
+        read -sp "Please enter the private key password (press Enter to keep unchanged): " key_password
         echo ""
         if [ -n "$key_password" ]; then
             PRIVATE_KEY_PASSWORD="$key_password"
         fi
     fi
     
-    # 讀取帳號
+    # Read username
     if [ -z "$OVPN_USERNAME" ]; then
-        read -p "請輸入 OVPN 帳號: " username
+        read -p "Please enter the OVPN username: " username
         OVPN_USERNAME="$username"
     else
-        read -p "請輸入 OVPN 帳號（目前：$OVPN_USERNAME，按 Enter 保持不變）: " username
+        read -p "Please enter the OVPN username (currently: $OVPN_USERNAME, press Enter to keep unchanged): " username
         if [ -n "$username" ]; then
             OVPN_USERNAME="$username"
         fi
     fi
     
-    # 讀取密碼
+    # Read password
     if [ -z "$OVPN_PASSWORD" ]; then
-        read -sp "請輸入 OVPN 密碼: " password
+        read -sp "Please enter the OVPN password: " password
         echo ""
         OVPN_PASSWORD="$password"
     else
-        read -sp "請輸入 OVPN 密碼（按 Enter 保持不變）: " password
+        read -sp "Please enter the OVPN password (press Enter to keep unchanged): " password
         echo ""
         if [ -n "$password" ]; then
             OVPN_PASSWORD="$password"
         fi
     fi
     
-    # 讀取 OVPN 伺服器位址（可選）
+    # Read OVPN server address (optional)
     if [ -z "$OVPN_SERVER" ]; then
-        read -p "請輸入 OVPN 伺服器位址（可選，按 Enter 跳過）: " server
+        read -p "Please enter the OVPN server address (optional, press Enter to skip): " server
         OVPN_SERVER="$server"
     else
-        read -p "請輸入 OVPN 伺服器位址（目前：$OVPN_SERVER，按 Enter 保持不變）: " server
+        read -p "Please enter the OVPN server address (currently: $OVPN_SERVER, press Enter to keep unchanged): " server
         if [ -n "$server" ]; then
             OVPN_SERVER="$server"
         fi
     fi
     
-    # 儲存設定檔
+    # Save configuration file
     cat > "$CONFIG_FILE" << EOF
-# OVPN 連線設定檔
-# 此檔案包含敏感資訊，請勿分享或提交到版本控制系統
+# OVPN connection configuration file
+# This file contains sensitive information, please do not share or submit to version control system
 
 PRIVATE_KEY_PASSWORD="$PRIVATE_KEY_PASSWORD"
 OVPN_USERNAME="$OVPN_USERNAME"
@@ -102,23 +102,23 @@ OVPN_PASSWORD="$OVPN_PASSWORD"
 OVPN_SERVER="$OVPN_SERVER"
 EOF
     
-    # 設定檔案權限（僅擁有者可讀寫）
+    # Set file permissions (only owner can read and write)
     chmod 600 "$CONFIG_FILE"
     
-    echo -e "${GREEN}設定已儲存至 $CONFIG_FILE${NC}"
+    echo -e "${GREEN}Configuration saved to $CONFIG_FILE${NC}"
     echo ""
 }
 
-# 函數：建立臨時 OVPN 檔案
+# Function: Create temporary OVPN file
 create_temp_ovpn() {
-    # 檢查原始 OVPN 檔案是否存在
+    # Check if original OVPN file exists
     if [ ! -f "$OVPN_FILE" ]; then
-        echo -e "${YELLOW}警告：OVPN 檔案不存在：$OVPN_FILE${NC}"
-        echo "正在建立基本 OVPN 設定檔..."
+        echo -e "${YELLOW}Warning: OVPN file does not exist: $OVPN_FILE${NC}"
+        echo "Creating basic OVPN configuration file..."
         
-        # 建立基本 OVPN 設定檔
+        # Create basic OVPN configuration file
         cat > "$OVPN_FILE" << EOF
-# OVPN 連線設定檔
+# OVPN connection configuration file
 client
 dev tun
 proto udp
@@ -134,53 +134,53 @@ EOF
         fi
         
         echo ""
-        echo -e "${YELLOW}請手動編輯 $OVPN_FILE 以添加完整的 OVPN 設定${NC}"
+        echo -e "${YELLOW}Please manually edit $OVPN_FILE to add complete OVPN settings${NC}"
         echo ""
     fi
     
-    # 複製原始 OVPN 檔案到臨時檔案
+    # Copy original OVPN file to temporary file
     cp "$OVPN_FILE" "$TEMP_OVPN_FILE"
     
-    # 建立認證檔案（帳號和密碼）
+    # Create authentication file (username and password)
     AUTH_FILE="/tmp/ovpn_auth_$$.txt"
     echo "$OVPN_USERNAME" > "$AUTH_FILE"
     echo "$OVPN_PASSWORD" >> "$AUTH_FILE"
     chmod 600 "$AUTH_FILE"
     
-    # 在 OVPN 檔案中添加認證設定
+    # Add authentication settings to OVPN file
     echo "auth-user-pass $AUTH_FILE" >> "$TEMP_OVPN_FILE"
     
-    # 建立私鑰密碼檔案
+    # Create private key password file
     KEY_PASS_FILE="/tmp/ovpn_keypass_$$.txt"
     echo "$PRIVATE_KEY_PASSWORD" > "$KEY_PASS_FILE"
     chmod 600 "$KEY_PASS_FILE"
     
-    echo "$AUTH_FILE|$KEY_PASS_FILE"  # 返回認證檔案和私鑰密碼檔案路徑，以便後續清理
+    echo "$AUTH_FILE|$KEY_PASS_FILE"  # Return authentication file and private key password file path for subsequent cleanup
 }
 
-# 函數：連線到 OVPN
+# Function: Connect to OVPN
 connect_ovpn() {
-    # 檢查設定檔是否存在
+    # Check if configuration file exists
     if [ ! -f "$CONFIG_FILE" ]; then
-        echo -e "${RED}錯誤：設定檔不存在：$CONFIG_FILE${NC}"
-        echo "請先執行：$0 --setup"
+        echo -e "${RED}Error: Configuration file does not exist: $CONFIG_FILE${NC}"
+        echo "Please execute: $0 --setup"
         exit 1
     fi
     
-    # 載入設定檔
+    # Load configuration file
     source "$CONFIG_FILE"
     
-    # 檢查必要變數
+    # Check necessary variables
     if [ -z "$PRIVATE_KEY_PASSWORD" ] || [ -z "$OVPN_USERNAME" ] || [ -z "$OVPN_PASSWORD" ]; then
-        echo -e "${RED}錯誤：設定檔不完整${NC}"
-        echo "請執行：$0 --setup"
+        echo -e "${RED}Error: Configuration file is incomplete${NC}"
+        echo "Please execute: $0 --setup"
         exit 1
     fi
     
-    # 檢查是否已經連線
+    # Check if already connected
     if pgrep -x openvpn > /dev/null; then
-        echo -e "${YELLOW}警告：OVPN 連線已存在${NC}"
-        read -p "是否要中斷現有連線並重新連線？(y/N): " answer
+        echo -e "${YELLOW}Warning: OVPN connection already exists${NC}"
+        read -p "Do you want to disconnect the existing connection and reconnect? (y/N): " answer
         if [ "$answer" = "y" ] || [ "$answer" = "Y" ]; then
             disconnect_ovpn
         else
@@ -188,52 +188,52 @@ connect_ovpn() {
         fi
     fi
     
-    echo -e "${GREEN}正在建立 OVPN 連線...${NC}"
+    echo -e "${GREEN}Creating OVPN connection...${NC}"
     
-    # 建立臨時 OVPN 檔案
+    # Create temporary OVPN file
     FILES=$(create_temp_ovpn)
     AUTH_FILE=$(echo "$FILES" | cut -d'|' -f1)
     KEY_PASS_FILE=$(echo "$FILES" | cut -d'|' -f2)
     
-    # 執行 OVPN 連線（背景執行）
-    echo "使用設定檔：$TEMP_OVPN_FILE"
-    echo "認證檔案：$AUTH_FILE"
-    echo "私鑰密碼檔案：$KEY_PASS_FILE"
+    # Execute OVPN connection (background execution)
+    echo "Using configuration file: $TEMP_OVPN_FILE"
+    echo "Authentication file: $AUTH_FILE"
+    echo "Private key password file: $KEY_PASS_FILE"
     echo ""
     
-    # 以 root 權限執行（如果需要）
+    # Execute with root permissions (if needed)
     if [ "$EUID" -eq 0 ]; then
         openvpn --config "$TEMP_OVPN_FILE" --askpass "$KEY_PASS_FILE" --daemon
     else
-        echo "嘗試以 sudo 權限執行..."
+        echo "Trying to execute with sudo permissions..."
         sudo openvpn --config "$TEMP_OVPN_FILE" --askpass "$KEY_PASS_FILE" --daemon
     fi
     
-    # 等待連線建立
+    # Wait for connection to be established
     sleep 2
     
-    # 檢查連線狀態
+    # Check connection status
     if pgrep -x openvpn > /dev/null; then
-        echo -e "${GREEN}OVPN 連線已啟動${NC}"
-        echo "使用 'sudo killall openvpn' 或執行 '$0 --disconnect' 來中斷連線"
+        echo -e "${GREEN}OVPN connection has been started${NC}"
+        echo "Use 'sudo killall openvpn' or execute '$0 --disconnect' to disconnect"
         
-        # 清理臨時認證檔案（延遲清理，確保 OVPN 已讀取）
+        # Clean up temporary authentication files (delayed cleanup, ensure OVPN has read)
         (sleep 5 && rm -f "$AUTH_FILE" "$KEY_PASS_FILE") &
     else
-        echo -e "${RED}錯誤：OVPN 連線啟動失敗${NC}"
-        echo "請檢查："
-        echo "  1. OVPN 設定檔是否正確"
-        echo "  2. 私鑰密碼是否正確"
-        echo "  3. 帳號和密碼是否正確"
-        echo "  4. 系統日誌：sudo journalctl -u openvpn -n 50"
+        echo -e "${RED}Error: OVPN connection failed to start${NC}"
+        echo "Please check:"
+        echo "  1. OVPN configuration file is correct"
+        echo "  2. Private key password is correct"
+        echo "  3. Username and password are correct"
+        echo "  4. System logs: sudo journalctl -u openvpn -n 50"
         rm -f "$AUTH_FILE" "$KEY_PASS_FILE" "$TEMP_OVPN_FILE"
         exit 1
     fi
 }
 
-# 函數：中斷連線
+# Function: Disconnect OVPN
 disconnect_ovpn() {
-    echo -e "${YELLOW}正在中斷 OVPN 連線...${NC}"
+    echo -e "${YELLOW}Disconnecting OVPN connection...${NC}"
     
     if pgrep -x openvpn > /dev/null; then
         if [ "$EUID" -eq 0 ]; then
@@ -245,25 +245,25 @@ disconnect_ovpn() {
         sleep 1
         
         if ! pgrep -x openvpn > /dev/null; then
-            echo -e "${GREEN}OVPN 連線已中斷${NC}"
+            echo -e "${GREEN}OVPN connection has been disconnected${NC}"
         else
-            echo -e "${RED}錯誤：無法中斷連線${NC}"
+            echo -e "${RED}Error: Unable to disconnect${NC}"
             exit 1
         fi
     else
-        echo -e "${YELLOW}沒有活動的 OVPN 連線${NC}"
+        echo -e "${YELLOW}No active OVPN connection${NC}"
     fi
     
-    # 清理臨時檔案
+    # Clean up temporary files
     rm -f /tmp/ovpn_auth_*.txt /tmp/ovpn_keypass_*.txt "$TEMP_OVPN_FILE"
 }
 
-# 主程式
+# Main program
 main() {
-    # 檢查必要工具
+    # Check necessary tools
     check_requirements
     
-    # 解析命令列參數
+    # Parse command line parameters
     case "$1" in
         --setup|--config)
             setup_connection
@@ -278,12 +278,12 @@ main() {
             connect_ovpn
             ;;
         *)
-            echo -e "${RED}錯誤：未知參數：$1${NC}"
+            echo -e "${RED}Error: Unknown parameter: $1${NC}"
             show_usage
             exit 1
             ;;
     esac
 }
 
-# 執行主程式
+# Execute main program
 main "$@"
