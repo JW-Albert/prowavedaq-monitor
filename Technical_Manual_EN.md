@@ -1576,7 +1576,7 @@ The system has been optimized for high-frequency data acquisition and can stably
 
 **Last Updated**: January 6, 2026  
 **Document Version**: 9.0.0  
-**Author**: 王建葦
+**Author**: Albert Wang
 
 ---
 

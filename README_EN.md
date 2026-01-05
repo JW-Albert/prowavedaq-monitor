@@ -955,7 +955,7 @@ For questions or suggestions, please contact the project maintainer.
 ---
 
 **Last Updated**: January 6, 2026  
-**Author**: 王建葦  
+**Author**: Albert Wang  
 **Current Version**: 9.0.0
 
 For detailed version update records, please refer to [CHANGELOG_EN.md](CHANGELOG_EN.md) or [CHANGELOG.md](CHANGELOG.md)
