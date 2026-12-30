@@ -54,7 +54,7 @@
 
 ### ProWaveDAQ Module High-Speed Optimization (High Performance / Zero Latency)
 - Implemented smart read logic: Use Data Header to update remaining count, no longer query Size every time
-  - Added `cached_buffer_size` local cache mechanism, reduces 50% Modbus communication traffic
+  - Added `cached_buffer_size` local cache mechanism, reduces Modbus communication traffic (estimated at 50%; no measurement is recorded in this repository)
   - Headers read back automatically update local count, only query hardware when count is 0
   - Significantly improves communication efficiency, reduces latency
 - Added startup automatic flush function (Hardware Buffer Flush)
@@ -81,7 +81,7 @@
   - Ensures data is actually written to physical disk, avoid data loss
 
 ### Performance Improvements
-- Modbus communication efficiency improved approximately 50% (smart read logic)
+- Modbus communication efficiency improved (smart read logic; estimated at 50%, no measurement is recorded in this repository)
 - CSV write performance significantly improved (reduced flush count and system calls)
 - System enters real-time mode immediately after startup (automatic old data flush)
 - Reduced data loss risk (queue capacity expansion)

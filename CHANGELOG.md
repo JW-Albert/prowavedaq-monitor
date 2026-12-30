@@ -54,7 +54,7 @@
 
 ### ProWaveDAQ 模組極速優化（High Performance / Zero Latency）
 - 實作智慧讀取邏輯：利用 Data Header 更新剩餘數量，不再每次詢問 Size
-  - 新增 `cached_buffer_size` 本地快取機制，減少 50% 的 Modbus 通訊流量
+  - 新增 `cached_buffer_size` 本地快取機制，減少 Modbus 通訊流量（原估計約 50%，本 repo 沒有量測紀錄）
   - 讀取回來的 Header 會自動更新本地計數，只有當計數為 0 時才詢問硬體
   - 大幅提升通訊效率，減少延遲
 - 新增開機自動清空功能（Hardware Buffer Flush）
@@ -81,7 +81,7 @@
   - 確保資料確實寫入物理硬碟，避免資料遺失
 
 ### 效能提升
-- Modbus 通訊效率提升約 50%（智慧讀取邏輯）
+- Modbus 通訊效率提升（智慧讀取邏輯；原估計約 50%，本 repo 沒有量測紀錄）
 - CSV 寫入效能大幅提升（減少 flush 次數和系統呼叫）
 - 系統啟動後立即進入即時模式（自動清空舊資料）
 - 減少資料遺失風險（佇列容量擴增）
